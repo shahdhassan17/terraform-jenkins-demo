@@ -18,7 +18,7 @@ pipeline {
         AWS_CREDS = credentials('aws-creds')
         AWS_ACCESS_KEY_ID = "${env.AWS_CREDS_USR}"
         AWS_SECRET_ACCESS_KEY = "${env.AWS_CREDS_PSW}"
-        AWS_DEFAULT_REGION = 'us-east-1'
+        AWS_DEFAULT_REGION = 'us-east-2'
     }
 
     stages {
@@ -27,7 +27,7 @@ pipeline {
                 sh '''
                     ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
                     STATE_BUCKET="tfstate-$ACCOUNT_ID"
-                    aws s3api head-bucket --bucket "$STATE_BUCKET" 2>/dev/null || aws s3api create-bucket --bucket "$STATE_BUCKET"
+                    aws s3api head-bucket --bucket "$STATE_BUCKET" 2>/dev/null || aws s3api create-bucket --bucket "$STATE_BUCKET" --create-bucket-configuration LocationConstraint="$AWS_DEFAULT_REGION"
                     aws s3api put-bucket-versioning --bucket "$STATE_BUCKET" --versioning-configuration Status=Enabled
                     terraform init -input=false -reconfigure -backend-config="bucket=$STATE_BUCKET"
                 '''
